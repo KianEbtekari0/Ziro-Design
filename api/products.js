@@ -96,7 +96,7 @@ module.exports = async (req, res) => {
       const products = result.rows.map(productRowToResponse);
 
       const categoryResult = await query(
-        `SELECT DISTINCT unnest(variants) AS variant
+        `SELECT DISTINCT jsonb_array_elements_text(variants) AS variant
          FROM gumroad_products
          WHERE is_active = TRUE
          ORDER BY variant ASC`
