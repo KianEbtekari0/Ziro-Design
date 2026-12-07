@@ -41,17 +41,5 @@
       "src": "/(.*)",
       "dest": "/index.html"
     }
-  ],
-  "crons": [
-    {
-      "path": "/api/sync-cron",
-      "schedule": "0 3 * * *"
-    }
-  ],
-  "env": {
-    "DATABASE_URL": "@database_url",
-    "GUMROAD_ACCESS_TOKEN": "@gumroad_access_token",
-    "GUMROAD_SYNC_SECRET": "@gumroad_sync_secret",
-    "CRON_SECRET": "@cron_secret"
-  }
+  ]
 }
