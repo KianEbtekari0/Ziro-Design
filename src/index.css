@@ -87,7 +87,7 @@
   .scroll-visible {
     scrollbar-width: thin; /* Firefox */
     scrollbar-color: #9ca3af #1f2937; /* thumb, track */
-    -webkit-overflow-scrolling: touch; 
+    -webkit-overflow-scrolling: touch;
   }
 
   /* Chrome, Edge, Safari */
@@ -103,7 +103,6 @@
     background-color: #9ca3af;
     border-radius: 3px;
   }
-
 
   .inverted-radius {
     --r: 50px; /* the radius */
@@ -141,5 +140,64 @@
       --x: 30px; /* horizontal offset (no percentage) */
       --y: 20px; /* vertical offset (no percentage) */
     }
+  }
+}
+
+@layer components {
+  /* Video timeline */
+  .player-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    margin: 0;
+    border-radius: 20px;
+    background: linear-gradient(
+      to right,
+      #ffffff 0%,
+      #ffffff var(--progress, 0%),
+      rgba(255, 255, 255, 0.25) var(--progress, 0%),
+      rgba(255, 255, 255, 0.25) 100%
+    );
+    cursor: pointer;
+    outline: none;
+  }
+
+  .player-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border: none;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.2);
+    transition:
+      transform 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+
+  .player-range:hover::-webkit-slider-thumb,
+  .player-range:focus-visible::-webkit-slider-thumb {
+    transform: scale(1.15);
+    box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.15);
+  }
+
+  .player-range::-moz-range-track {
+    height: 4px;
+    border-radius: 20px;
+    background: transparent;
+  }
+
+  .player-range::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border: none;
+    border-radius: 50%;
+    background: #ffffff;
+  }
+
+  .player-range:focus-visible {
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
   }
 }
