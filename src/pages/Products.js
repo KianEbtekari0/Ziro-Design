@@ -20,8 +20,7 @@ import rightArrow from '../assets/images/icons/right-arrow.svg';
 const PAGE_SIZE = 9;
 const CACHE_KEY = 'gumroadProducts';
 const CACHE_DURATION = 5 * 60 * 1000;
-
-const API_URL = 'https://api.gumroad.com/v2';
+const API_BASE = '/api/products';
 
 // --------------------------------------------------
 // Helpers
@@ -59,8 +58,11 @@ const getCachedProducts = () => {
   }
 };
 
-const fetchJSON = async (url, options = {}) => {
-  const response = await fetch(url, options);
+const fetchProductsFromAPI = async (params = {}, signal) => {
+  const queryString = new URLSearchParams(params).toString();
+  const url = `${API_BASE}?${queryString}`;
+
+  const response = await fetch(url, { signal });
 
   if (!response.ok) {
     throw new Error(`Request failed: ${response.status}`);
@@ -69,48 +71,18 @@ const fetchJSON = async (url, options = {}) => {
   const data = await response.json();
 
   if (!data.success) {
-    throw new Error(data.message || 'Gumroad API request failed');
+    throw new Error(data.error || 'Product request failed');
   }
 
   return data;
 };
 
-const getProductVariants = async (productId, accessToken, signal) => {
-  try {
-    const categoriesData = await fetchJSON(
-      `${API_URL}/products/${productId}/variant_categories?access_token=${encodeURIComponent(accessToken)}`,
-      { signal }
-    );
-
-    const categories = categoriesData.variant_categories || [];
-
-    const variantsResults = await Promise.all(
-      categories.map(async (category) => {
-        try {
-          const variantsData = await fetchJSON(
-            `${API_URL}/products/${productId}/variant_categories/${encodeURIComponent(category.id)}/variants?access_token=${encodeURIComponent(accessToken)}`,
-            { signal }
-          );
-
-          return (variantsData.variants || []).map((variant) => variant.name);
-        } catch (error) {
-          if (error.name === 'AbortError') throw error;
-
-          console.error(`Failed to fetch variants for product ${productId}:`, error);
-
-          return [];
-        }
-      })
-    );
-
-    return variantsResults.flat();
-  } catch (error) {
-    if (error.name === 'AbortError') throw error;
-
-    console.error(`Failed to fetch categories for product ${productId}:`, error);
-
-    return [];
+const buildVariantsMap = (products) => {
+  const map = {};
+  for (const product of products) {
+    map[product.id] = product.variants || [];
   }
+  return map;
 };
 
 // --------------------------------------------------
@@ -357,8 +329,6 @@ function ProductCard({ product, variants }) {
 // --------------------------------------------------
 
 export default function Products() {
-  const accessToken = process.env.REACT_APP_ACCESS_TOKEN;
-
   // Data
   const [allProducts, setAllProducts] = useState([]);
   const [variantsMap, setVariantsMap] = useState({});
@@ -374,6 +344,7 @@ export default function Products() {
   // Request state
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
+  const [staleWarning, setStaleWarning] = useState(false);
 
   // Animation
   const productRefs = useRef([]);
@@ -384,10 +355,6 @@ export default function Products() {
 
   const loadProducts = useCallback(
     async (signal) => {
-      if (!accessToken) {
-        throw new Error('Gumroad access token is not configured.');
-      }
-
       const cached = getCachedProducts();
 
       if (cached) {
@@ -395,39 +362,23 @@ export default function Products() {
         setVariantsMap(cached.variantsMap);
         setCategories(cached.categories);
         setIsLoading(false);
+        setStaleWarning(true);
         return;
       }
 
-      const productsData = await fetchJSON(`${API_URL}/products`, {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
-        signal,
-      });
+      const params = {
+        page: 1,
+        page_size: 100,
+        search: searchTerm,
+        category: selectedCategory === 'Discover' ? '' : selectedCategory,
+      };
+
+      const productsData = await fetchProductsFromAPI(params, signal);
 
       const fetchedProducts = productsData.products || [];
 
-      const variantsResults = await Promise.all(
-        fetchedProducts.map(async (product) => {
-          const variants = await getProductVariants(product.id, accessToken, signal);
-
-          return [product.id, variants];
-        })
-      );
-
-      if (signal.aborted) return;
-
-      const newVariantsMap = Object.fromEntries(variantsResults);
-
-      const allVariantTitles = new Set();
-
-      Object.values(newVariantsMap).forEach((variants) => {
-        variants.forEach((variant) => {
-          allVariantTitles.add(variant);
-        });
-      });
-
-      const newCategories = ['Discover', ...Array.from(allVariantTitles)];
+      const newVariantsMap = buildVariantsMap(fetchedProducts);
+      const newCategories = productsData.categories || ['Discover'];
 
       setAllProducts(fetchedProducts);
       setVariantsMap(newVariantsMap);
@@ -447,7 +398,7 @@ export default function Products() {
         console.warn('Product cache could not be saved:', cacheError);
       }
     },
-    [accessToken]
+    [searchTerm, selectedCategory]
   );
 
   useEffect(() => {
@@ -456,6 +407,7 @@ export default function Products() {
     const initialize = async () => {
       setIsLoading(true);
       setError('');
+      setStaleWarning(false);
 
       try {
         await loadProducts(controller.signal);
@@ -464,7 +416,17 @@ export default function Products() {
 
         console.error('Products loading error:', err);
 
-        setError('Unable to load products. Please try again.');
+        const cached = getCachedProducts();
+
+        if (cached) {
+          setAllProducts(cached.products);
+          setVariantsMap(cached.variantsMap);
+          setCategories(cached.categories);
+          setStaleWarning(true);
+          setError('');
+        } else {
+          setError('Unable to load products. Please try again.');
+        }
       } finally {
         if (!controller.signal.aborted) {
           setIsLoading(false);
@@ -596,7 +558,7 @@ export default function Products() {
 
         <section className="mt-24 flex flex-col items-center justify-center gap-5 px-3 text-center sm:mt-28">
           <h1 className="font-Neue-Montreal-Bold text-3xl uppercase tracking-3pct text-white sm:text-5xl lg:text-6xl xl:text-7xl">
-            Discover the World’s Top 3D
+            Discover the World's Top 3D
           </h1>
 
           <p className="max-w-xs font-Neue-Montreal-Medium text-xs leading-6 tracking-3pct text-secondery sm:max-w-2xl sm:text-base xl:text-lg">
@@ -654,6 +616,19 @@ export default function Products() {
             >
               Clear all filters
             </button>
+          </div>
+        )}
+
+        {/* Stale data warning */}
+
+        {staleWarning && !error && (
+          <div className="mt-6 flex items-center gap-3 rounded-xl border border-amber-500/20 bg-amber-500/5 px-5 py-3 text-center sm:text-left">
+            <span className="text-amber-400" aria-label="Warning">
+              ⚠
+            </span>
+            <p className="font-Neue-Montreal-Medium text-sm text-amber-200">
+              Product information may be outdated. Please try again later.
+            </p>
           </div>
         )}
 

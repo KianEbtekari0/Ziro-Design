@@ -1,0 +1,58 @@
+{
+  "version": 2,
+  "framework": null,
+  "builds": [
+    {
+      "src": "package.json",
+      "use": "@vercel/static-build",
+      "config": {
+        "distDir": "build"
+      }
+    },
+    {
+      "src": "api/*.js",
+      "use": "@vercel/node",
+      "config": {
+        "maxDuration": 300
+      }
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/products(.*)",
+      "methods": ["GET", "OPTIONS"],
+      "dest": "/api/products.js"
+    },
+    {
+      "src": "/api/sync-gumroad",
+      "methods": ["POST", "OPTIONS"],
+      "dest": "/api/sync-gumroad.js"
+    },
+    {
+      "src": "/api/sync-cron",
+      "methods": ["GET", "OPTIONS"],
+      "dest": "/api/sync-cron.js"
+    },
+    {
+      "src": "/static/(.*)",
+      "dest": "/static/$1"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/index.html"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/sync-cron",
+      "schedule": "0 * * * *",
+      "description": "Hourly Gumroad product synchronization"
+    }
+  ],
+  "env": {
+    "DATABASE_URL": "@database_url",
+    "GUMROAD_ACCESS_TOKEN": "@gumroad_access_token",
+    "GUMROAD_SYNC_SECRET": "@gumroad_sync_secret",
+    "CRON_SECRET": "@cron_secret"
+  }
+}

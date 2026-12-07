@@ -6,8 +6,27 @@ import cube from '../assets/images/cube.png';
 import trendUp from '../assets/images/icons/trend-up.svg';
 import { Skeleton } from '../components/skeleton';
 
+const CACHE_KEY = 'previewProducts';
+const CACHE_DURATION = 5 * 60 * 1000;
+
+const getCachedPreviewProducts = () => {
+  try {
+    const cached = sessionStorage.getItem(CACHE_KEY);
+    if (!cached) return null;
+    const parsed = JSON.parse(cached);
+    if (!parsed || !Array.isArray(parsed.products) || !parsed.cachedAt) return null;
+    if (Date.now() - parsed.cachedAt > CACHE_DURATION) {
+      sessionStorage.removeItem(CACHE_KEY);
+      return null;
+    }
+    return parsed;
+  } catch {
+    sessionStorage.removeItem(CACHE_KEY);
+    return null;
+  }
+};
+
 export default function Products() {
-  const accessToken = process.env.REACT_APP_ACCESS_TOKEN;
   const [products, setProducts] = useState([]);
   const [showAll] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -17,7 +36,6 @@ export default function Products() {
 
   productRefs.current = [];
 
-  const [, setCategories] = useState(['Discover']);
   const [variantsMap, setVariantsMap] = useState({});
 
   const visible = showAll ? products : products.slice(0, 3);
@@ -25,72 +43,59 @@ export default function Products() {
   const sectionRef = useRef(null);
 
   useEffect(() => {
-    const fetchProductsAndVariants = async () => {
+    const fetchProducts = async () => {
       setIsLoading(true);
 
       try {
-        const res = await fetch('https://api.gumroad.com/v2/products', {
-          headers: { Authorization: `Bearer ${accessToken}` },
-        });
-        const data = await res.json();
+        const cached = getCachedPreviewProducts();
+        if (cached) {
+          setProducts(cached.products);
+          setVariantsMap(cached.variantsMap);
+          setIsLoading(false);
+          return;
+        }
 
-        if (data.success) {
-          setProducts(data.products);
+        const response = await fetch('/api/products?page_size=100');
+        const data = await response.json();
 
+        if (data.success && data.products) {
           const map = {};
-          const allVariantTitles = new Set();
+          for (const product of data.products) {
+            map[product.id] = product.variants || [];
+          }
 
-          await Promise.all(
-            data.products.map(async (product) => {
-              try {
-                const resCat = await fetch(
-                  `https://api.gumroad.com/v2/products/${product.id}/variant_categories?access_token=${accessToken}`
-                );
-                const dataCat = await resCat.json();
-
-                if (dataCat.success) {
-                  await Promise.all(
-                    dataCat.variant_categories.map(async (cat) => {
-                      try {
-                        const resVar = await fetch(
-                          `https://api.gumroad.com/v2/products/${product.id}/variant_categories/${encodeURIComponent(
-                            cat.id
-                          )}/variants?access_token=${accessToken}`
-                        );
-                        const dataVar = await resVar.json();
-
-                        if (dataVar.success) {
-                          const titles = dataVar.variants.map((v) => v.name);
-                          if (!map[product.id]) map[product.id] = [];
-                          map[product.id].push(...titles);
-                          titles.forEach((t) => allVariantTitles.add(t));
-                        }
-                      } catch (err) {
-                        console.error(err);
-                      }
-                    })
-                  );
-                }
-              } catch (err) {
-                console.error(err);
-              }
-            })
-          );
-
+          setProducts(data.products);
           setVariantsMap(map);
-          setCategories(['Discover', ...Array.from(allVariantTitles)]);
+
+          try {
+            sessionStorage.setItem(
+              CACHE_KEY,
+              JSON.stringify({
+                products: data.products,
+                variantsMap: map,
+                cachedAt: Date.now(),
+              })
+            );
+          } catch (cacheError) {
+            console.warn('Preview product cache could not be saved:', cacheError);
+          }
         }
       } catch (err) {
-        console.error(err);
+        console.error('Preview products loading error:', err);
+
+        const cached = getCachedPreviewProducts();
+        if (cached) {
+          setProducts(cached.products);
+          setVariantsMap(cached.variantsMap);
+        }
       } finally {
         setIsLoading(false);
       }
     };
 
-    fetchProductsAndVariants();
-  }, [accessToken]);
+    fetchProducts();
+  }, []);
 
-  // Lazy-load gumroad script
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -119,10 +124,9 @@ export default function Products() {
                 Step Into More Dimensions
               </h1>
               <p className="mt-4 max-w-2xl font-Neue-Montreal-Bold text-xs leading-relaxed tracking-3pct text-white sm:mt-5 sm:pr-12 sm:text-sm lg:mt-7 xl:max-w-7xl xl:text-3xl">
-                Take a look at my other projects and dive deeper into the world of creativity. From
-                experimental ideas{' '}
+                Take a look at my other projects and dive deeper into the world of creativity. From experimental ideas{' '}
                 <span className="text-secondery">
-                  to polished designs, there’s so much more waiting to be explored
+                  to polished designs, there's so much more waiting to be explored
                 </span>
               </p>
             </div>
