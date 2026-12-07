@@ -1,112 +1,95 @@
-import { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router';
+import { useEffect, useState } from 'react';
+import { useParams, Link, useLocation } from 'react-router';
+
 import rightArrow from '../assets/images/icons/right-arrow.svg';
 import calendar from '../assets/images/icons/calendar.svg';
 import cube from '../assets/images/icons/cube.svg';
 import delivery from '../assets/images/icons/delivery.svg';
 import folder from '../assets/images/icons/folder.svg';
+
 import { GlassElement } from './GlassElement/GlassElement';
-import { FreeMode, Navigation, Thumbs } from 'swiper/modules';
-import { useLocation } from 'react-router';
-import { Swiper, SwiperSlide } from 'swiper/react';
 import { Skeleton } from './skeleton';
-import 'swiper/css';
-import 'swiper/css/free-mode';
-import 'swiper/css/navigation';
-import 'swiper/css/thumbs';
 
 export default function ProductDetails() {
   const { id } = useParams();
   const location = useLocation();
-  const { product, variants } = location.state || { product: null, variants: [] };
-  const [thumbsSwiper, setThumbsSwiper] = useState(null);
-  const [isLoading, setIsLoading] = useState(!product);
+
+  const routeProduct = location.state?.product ?? null;
+  const variants = location.state?.variants ?? [];
+
+  const [product, setProduct] = useState(routeProduct);
+  const [isLoading, setIsLoading] = useState(!routeProduct);
   const [error, setError] = useState('');
+  const [retryCount, setRetryCount] = useState(0);
 
   const imageProxy = (url) => {
-    if (!url) return url;
+    if (!url) return '';
     return `/api/image?url=${encodeURIComponent(url)}`;
   };
 
   useEffect(() => {
-    if (product) {
+    if (routeProduct) {
+      setProduct(routeProduct);
       setIsLoading(false);
+      setError('');
       return;
     }
+
+    const controller = new AbortController();
 
     const fetchProduct = async () => {
       setIsLoading(true);
       setError('');
 
       try {
-        const response = await fetch(`/api/products/${id}`);
+        const response = await fetch(`/api/products/${id}`, {
+          signal: controller.signal,
+        });
 
         if (!response.ok) {
-          if (response.status === 404) {
-            setError('Product not found.');
-          } else {
-            setError('Unable to load product details.');
-          }
-          setIsLoading(false);
-          return;
+          throw new Error(
+            response.status === 404 ? 'Product not found.' : 'Unable to load product details.'
+          );
         }
 
         const data = await response.json();
 
-        if (data.success && data.product) {
-          setIsLoading(false);
-        } else {
-          setError(data.error || 'Unable to load product details.');
+        if (!data.success || !data.product) {
+          throw new Error(data.error || 'Unable to load product details.');
+        }
+
+        setProduct(data.product);
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+
+        console.error('Failed to fetch product:', err);
+        setError(err.message || 'Unable to load product details.');
+      } finally {
+        if (!controller.signal.aborted) {
           setIsLoading(false);
         }
-      } catch (err) {
-        console.error('Failed to fetch product:', err);
-        setError('Unable to load product details. Please try again.');
-        setIsLoading(false);
       }
     };
 
     fetchProduct();
-  }, [id, product]);
+
+    return () => controller.abort();
+  }, [id, routeProduct, retryCount]);
 
   if (isLoading && !product) {
     return (
-      <section className="container mt-9 flex flex-col gap-8">
-        <div className="flex items-center gap-2">
-          <Skeleton className="h-5 w-20 rounded-md" />
-          <Skeleton className="h-5 w-20 rounded-md" />
-          <Skeleton className="h-5 w-20 rounded-md" />
-        </div>
+      <section className="container mx-auto flex flex-col gap-8 px-4 pb-16 pt-28 sm:pt-36">
+        <Skeleton className="h-5 w-40 rounded-md" />
 
-        <div className="flex flex-col justify-between gap-10 xl:flex-row">
-          <div className="relative w-full max-w-5xl flex-1">
-            <Skeleton className="relative aspect-square h-[576px] w-full overflow-hidden rounded-xl md:aspect-[16/9]" />
-            <div className="mt-4 flex gap-2">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <Skeleton key={i} className="h-20 w-full rounded-lg sm:h-32" />
-              ))}
-            </div>
-          </div>
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-12">
+          <Skeleton className="aspect-[4/3] w-full rounded-3xl" />
 
-          <div className="max-w-xl flex-1 space-y-4">
-            <Skeleton className="h-24 w-3/4 rounded-md" />
-            <Skeleton className="h-14 w-2/4 rounded-md" />
-            <Skeleton className="h-7 w-1/4 rounded-md" />
-            <Skeleton className="mt-2 h-6 w-full rounded-md" />
-            <Skeleton className="mt-1 h-6 w-full rounded-md" />
-            <Skeleton className="mt-1 h-6 w-full rounded-md" />
-            <Skeleton className="mt-4 h-20 w-full rounded-2xl" />
-            <div className="mt-6 grid grid-cols-1 gap-6 xs:grid-cols-2">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className="flex items-center gap-3">
-                  <Skeleton className="h-14 w-14 rounded-full" />
-                  <div className="flex-1 space-y-1">
-                    <Skeleton className="h-5 w-2/5 rounded-md" />
-                    <Skeleton className="h-4 w-3/5 rounded-md" />
-                  </div>
-                </div>
-              ))}
-            </div>
+          <div className="space-y-5">
+            <Skeleton className="h-12 w-3/4 rounded-lg" />
+            <Skeleton className="h-10 w-1/3 rounded-lg" />
+            <Skeleton className="h-24 w-full rounded-xl" />
+            <Skeleton className="h-16 w-full rounded-2xl" />
+            <Skeleton className="h-52 w-full rounded-2xl" />
           </div>
         </div>
       </section>
@@ -115,13 +98,19 @@ export default function ProductDetails() {
 
   if (error && !product) {
     return (
-      <section className="container mt-12 flex flex-col items-center gap-4 rounded-3xl border border-red-400/20 bg-red-400/5 px-5 py-12 text-center">
-        <h2 className="font-Neue-Montreal-Bold text-xl text-white">Something went wrong</h2>
-        <p className="font-Neue-Montreal-Medium text-sm text-white/50">{error}</p>
+      <section className="container mx-auto flex min-h-[60vh] flex-col items-center justify-center px-4 pt-24 text-center">
+        <div className="flex h-20 w-20 items-center justify-center rounded-3xl border border-red-400/20 bg-red-400/10 text-3xl text-red-400">
+          !
+        </div>
+
+        <h2 className="mt-6 font-Neue-Montreal-Bold text-2xl text-white">Something went wrong</h2>
+
+        <p className="mt-3 max-w-md font-Neue-Montreal-Medium text-sm text-white/50">{error}</p>
+
         <button
           type="button"
-          onClick={() => window.location.reload()}
-          className="rounded-full bg-white px-6 py-3 font-Neue-Montreal-Bold text-sm text-[#262626] transition hover:bg-white/80"
+          onClick={() => setRetryCount((prev) => prev + 1)}
+          className="mt-8 rounded-full bg-white px-8 py-3 font-Neue-Montreal-Bold text-sm text-[#171717] transition-all duration-300 hover:bg-white/80 hover:shadow-lg"
         >
           Try Again
         </button>
@@ -129,195 +118,243 @@ export default function ProductDetails() {
     );
   }
 
-  const displayVariants = variants || [];
+  if (!product) return null;
+
+  const displayVariants = Array.isArray(variants) ? variants : [];
+  const productImage = imageProxy(product.preview_url);
+
+  const shoppingItems = [
+    {
+      icon: calendar,
+      title: 'Time',
+      description: 'Instant access',
+    },
+    {
+      icon: delivery,
+      title: 'Delivery',
+      description: 'Digital delivery',
+    },
+    {
+      icon: cube,
+      title: 'Product',
+      description: 'Premium quality',
+    },
+    {
+      icon: folder,
+      title: 'Format',
+      description: 'Digital files',
+    },
+  ];
 
   return (
-    <section className="container flex flex-col gap-8">
-      <div className="flex items-center gap-2 mt-24 sm:mt-36">
-        <img src={rightArrow} alt="right arrow" className="rotate-180" />
+    <section className="container mx-auto flex flex-col px-4 pb-20 pt-24 sm:pt-32 lg:pt-36">
+      {/* Breadcrumb */}
+      <nav className="mb-8 flex items-center gap-3 text-sm sm:mb-10">
         <Link
           to="/products"
-          className="font-Neue-Montreal-Medium text-lg tracking-3pct text-secondery"
+          className="flex items-center gap-2 text-white/45 transition-colors hover:text-white"
         >
+          <img src={rightArrow} alt="" className="h-3 w-3 rotate-180 opacity-60" />
           Products
         </Link>
-        <Link
-          to="/products"
-          className="font-Neue-Montreal-Medium text-lg tracking-3pct text-secondery"
-        >
-          Products Details
-        </Link>
-      </div>
-      <div className="flex flex-col justify-between gap-10 xl:flex-row">
-        <div className="relative w-full max-w-full flex-1 xl:max-w-3xl 2xl:max-w-5xl">
-          <Swiper
-            style={{
-              '--swiper-navigation-color': '#fff',
-              '--swiper-pagination-color': '#fff',
-            }}
-            spaceBetween={10}
-            navigation={true}
-            thumbs={{ swiper: thumbsSwiper }}
-            modules={[FreeMode, Navigation, Thumbs]}
-            className="mySwiper2 rounded-xl"
-          >
-            <SwiperSlide>
-              <div className="relative aspect-square w-full overflow-hidden rounded-xl md:aspect-[16/9]">
-                <img
-                  src={imageProxy(product.preview_url)}
-                  alt="product"
-                  className="h-full w-full object-cover"
-                />
-                {displayVariants && displayVariants.length > 0 && (
-                  <div className="absolute left-4 top-4">
-                    <GlassElement
-                      radius={38}
-                      depth={10}
-                      blur={3}
-                      center="flex"
-                      chromaticAberration={5}
-                    >
-                      <div className="flex h-10 flex-wrap items-center justify-center gap-1 px-4">
-                        {displayVariants.map((tag, index) => (
-                          <span
-                            key={index}
-                            className="font-Neue-Montreal-Medium text-sm text-white [text-shadow:_0_1px_6px_#000]"
-                          >
-                            {tag}
-                            {index < displayVariants.length - 1 ? ',' : ''}
-                          </span>
-                        ))}
-                      </div>
-                    </GlassElement>
-                  </div>
-                )}
-              </div>
-            </SwiperSlide>
-          </Swiper>
 
-          <Swiper
-            onSwiper={setThumbsSwiper}
-            spaceBetween={12}
-            slidesPerView={4}
-            freeMode={true}
-            watchSlidesProgress={true}
-            modules={[FreeMode, Navigation, Thumbs]}
-            className="mySwiper mr-0 mt-4"
-          >
-            <SwiperSlide>
-              <img
-                src={imageProxy(product.preview_url)}
-                alt="product-thumb"
-                className="h-20 w-full cursor-pointer rounded-lg object-cover sm:h-32"
-              />
-            </SwiperSlide>
-          </Swiper>
+        <span className="text-white/20">/</span>
+
+        <span className="max-w-[180px] truncate text-white">{product.name}</span>
+      </nav>
+
+      {/* Main Product Layout */}
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 xl:gap-16">
+        {/* Product Gallery */}
+        <div className="w-full">
+          <div className="group relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#151515] sm:rounded-3xl">
+            {/* Image */}
+            <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#1b1b1b] sm:aspect-[5/4] lg:aspect-[4/3]">
+              {productImage ? (
+                <img
+                  src={productImage}
+                  alt={product.name}
+                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.025]"
+                />
+              ) : (
+                <div className="flex h-full items-center justify-center text-white/30">
+                  Image unavailable
+                </div>
+              )}
+
+              {/* Image Overlay */}
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-black/10" />
+
+              {/* Variants */}
+              {displayVariants.length > 0 && (
+                <div className="absolute left-4 top-4 flex max-w-[85%] flex-wrap gap-2 sm:left-6 sm:top-6">
+                  {displayVariants.map((tag, index) => (
+                    <span
+                      key={`${tag}-${index}`}
+                      className="rounded-full border border-white/20 bg-black/40 px-3 py-1.5 font-Neue-Montreal-Medium text-xs text-white shadow-lg backdrop-blur-xl sm:text-sm"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              {/* Image Label */}
+              <div className="absolute bottom-4 left-4 sm:bottom-6 sm:left-6">
+                <span className="rounded-full border border-white/15 bg-black/35 px-4 py-2 text-xs text-white/80 backdrop-blur-xl">
+                  Product Preview
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Gallery Caption */}
+          <div className="mt-4 flex items-center justify-between px-1">
+            <p className="font-Neue-Montreal-Medium text-xs text-white/40 sm:text-sm">
+              Explore the product preview
+            </p>
+
+            <span className="font-Neue-Montreal-Medium text-xs text-white/30">01 / 01</span>
+          </div>
         </div>
 
-        <div>
-          <h1 className="font-Neue-Montreal-Bold text-3xl tracking-3pct text-white sm:text-6xl lg:text-7xl xl:text-8xl">
-            {product.name}
-          </h1>
-          <p className="mt-6 font-Neue-Montreal-Bold text-3xl tracking-3pct text-white sm:text-5xl lg:text-6xl">
-            ${product.price}
-          </p>
-          <h2 className="mt-6 font-Neue-Montreal-Medium text-xl text-white">Description & Fit</h2>
-          <p className="mt-2 max-w-xl font-Neue-Montreal-Medium text-xs tracking-3pct text-secondery sm:text-base xl:text-lg">
-            The opportunity to work with us is open — just drop your work email to take the first step toward joining a creative and passionate team.The opportunity to work with us is open — just drop your work email to take the first step toward joining a creative and passionate team.
-          </p>
-          <Link
-            to={product.short_url}
-            className="glassBtn mt-6 flex h-20 w-full items-center justify-center rounded-2xl font-Neue-Montreal-Medium text-xl text-white"
-          >
-            Add to Cart
-          </Link>
-          <div className="glassBtn mt-6 rounded-2xl p-5 text-white">
-            <h1 className="font-Neue-Montreal-Medium text-2xl">Shopping</h1>
-            <div className="mt-4 grid grid-cols-1 gap-6 xs:grid-cols-2">
-              <div className="flex items-center gap-3">
-                <div className="flex h-14 w-14 items-center justify-center">
-                  <GlassElement
-                    width={100}
-                    height={100}
-                    radius={50}
-                    depth={10}
-                    blur={3}
-                    center={'flex'}
-                    chromaticAberration={5}
-                  >
-                    <img src={calendar} alt="calendar" />
-                  </GlassElement>
-                </div>
-                <div>
-                  <h1 className="font-Neue-Montreal-Medium text-xl">Time</h1>
-                  <p className="font-Neue-Montreal-Medium text-base tracking-3pct text-secondery">
-                    The opportunity to work
-                  </p>
-                </div>
+        {/* Product Information */}
+        <div className="flex min-w-0 flex-col">
+          {/* Product Heading */}
+          <div className="border-b border-white/[0.08] pb-6 sm:pb-8">
+            <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 font-Neue-Montreal-Medium text-[10px] uppercase tracking-[0.16em] text-white/50 sm:text-xs">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              Digital Product
+            </span>
+
+            <h1 className="max-w-2xl break-words font-Neue-Montreal-Bold text-3xl leading-[1.15] tracking-[-0.04em] text-white sm:text-4xl lg:text-5xl xl:text-[56px]">
+              {product.name}
+            </h1>
+
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <p className="mb-1 font-Neue-Montreal-Medium text-xs text-white/40">Price</p>
+
+                <p className="font-Neue-Montreal-Bold text-3xl tracking-tight text-white sm:text-4xl">
+                  ${product.price}
+                </p>
               </div>
-              <div className="flex items-center gap-3">
-                <div className="flex h-14 w-14 items-center justify-center">
-                  <GlassElement
-                    width={100}
-                    height={100}
-                    radius={50}
-                    depth={10}
-                    blur={3}
-                    center={'flex'}
-                    chromaticAberration={5}
-                  >
-                    <img src={delivery} alt="delivery" />
-                  </GlassElement>
-                </div>
-                <div>
-                  <h1 className="font-Neue-Montreal-Medium text-xl">Delivery</h1>
-                  <p className="font-Neue-Montreal-Medium text-base tracking-3pct text-secondery">
-                    The opportunity to work
-                  </p>
-                </div>
+
+              <div className="flex items-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.04] px-3 py-2">
+                <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                <span className="font-Neue-Montreal-Medium text-xs text-white/65">
+                  Available Now
+                </span>
               </div>
-              <div className="flex items-center gap-3">
-                <div className="flex h-14 w-14 items-center justify-center">
-                  <GlassElement
-                    width={100}
-                    height={100}
-                    radius={50}
-                    depth={10}
-                    blur={3}
-                    center={'flex'}
-                    chromaticAberration={5}
-                  >
-                    <img src={cube} alt="cube" />
-                  </GlassElement>
-                </div>
-                <div>
-                  <h1 className="font-Neue-Montreal-Medium text-xl">Time</h1>
-                  <p className="font-Neue-Montreal-Medium text-base tracking-3pct text-secondery">
-                    The opportunity to work
-                  </p>
-                </div>
+            </div>
+          </div>
+
+          {/* Description */}
+          <div className="py-6 sm:py-7">
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="font-Neue-Montreal-Bold text-lg text-white sm:text-xl">
+                Description & Fit
+              </h2>
+
+              <span className="text-[10px] uppercase tracking-[0.15em] text-white/30">
+                Overview
+              </span>
+            </div>
+
+            <p className="max-w-2xl font-Neue-Montreal-Medium text-sm leading-7 text-white/50 sm:text-base">
+              {product.description || 'No description available for this product yet.'}
+            </p>
+          </div>
+
+          {/* Purchase Button */}
+          <div className="mt-1">
+            {product.short_url ? (
+              <a
+                href={product.short_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group relative flex min-h-[60px] w-full items-center justify-center gap-3 overflow-hidden rounded-2xl border border-white/20 bg-white px-6 py-4 font-Neue-Montreal-Bold text-base text-[#171717] shadow-[0_8px_30px_rgba(255,255,255,0.06)] transition-all duration-300 hover:-translate-y-1 hover:bg-white/90 hover:shadow-[0_12px_40px_rgba(255,255,255,0.12)] active:translate-y-0 sm:min-h-[68px] sm:text-lg"
+              >
+                <span className="relative z-10">Add to Cart</span>
+
+                <svg
+                  className="relative z-10 h-5 w-5 transition-transform duration-300 group-hover:translate-x-1"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </a>
+            ) : (
+              <button
+                type="button"
+                disabled
+                className="flex min-h-[60px] w-full cursor-not-allowed items-center justify-center rounded-2xl bg-white/20 px-6 py-4 font-Neue-Montreal-Bold text-base text-white/40"
+              >
+                Purchase unavailable
+              </button>
+            )}
+
+            <p className="mt-3 text-center font-Neue-Montreal-Medium text-[11px] text-white/30">
+              Secure checkout · Digital product
+            </p>
+          </div>
+
+          {/* Shopping Information */}
+          <div className="glassBtn mt-7 rounded-2xl p-4 sm:mt-8 sm:rounded-3xl sm:p-6">
+            <div className="mb-5 flex items-center justify-between">
+              <div>
+                <h2 className="font-Neue-Montreal-Bold text-lg text-white sm:text-xl">
+                  Shopping Information
+                </h2>
+
+                <p className="mt-1 text-xs text-white/40">Everything you need to know</p>
               </div>
-              <div className="flex items-center gap-3">
-                <div className="flex h-14 w-14 items-center justify-center">
-                  <GlassElement
-                    width={100}
-                    height={100}
-                    radius={50}
-                    depth={10}
-                    blur={3}
-                    center={'flex'}
-                    chromaticAberration={5}
-                  >
-                    <img src={folder} alt="folder" />
-                  </GlassElement>
-                </div>
-                <div>
-                  <h1 className="font-Neue-Montreal-Medium text-xl">Format</h1>
-                  <p className="font-Neue-Montreal-Medium text-base tracking-3pct text-secondery">
-                    The opportunity to work
-                  </p>
-                </div>
+
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05]">
+                <svg
+                  className="h-4 w-4 text-white/70"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M12 3v18M3 12h18" />
+                </svg>
               </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
+              {shoppingItems.map((item, index) => (
+                <div
+                  key={item.title}
+                  className="group flex min-w-0 items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.025] p-3 transition-all duration-300 hover:border-white/15 hover:bg-white/[0.06] sm:gap-4 sm:p-4"
+                >
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.06] transition-colors duration-300 group-hover:bg-white/10 sm:h-12 sm:w-12">
+                    <img
+                      src={item.icon}
+                      alt=""
+                      className="h-5 w-5 object-contain opacity-70 transition-opacity group-hover:opacity-100"
+                    />
+                  </div>
+
+                  <div className="min-w-0">
+                    <h3 className="truncate font-Neue-Montreal-Bold text-sm text-white sm:text-base">
+                      {item.title}
+                    </h3>
+
+                    <p className="mt-1 truncate font-Neue-Montreal-Medium text-[11px] text-white/40 sm:text-xs">
+                      {item.description}
+                    </p>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </div>
