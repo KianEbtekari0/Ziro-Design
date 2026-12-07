@@ -45,8 +45,7 @@
   "crons": [
     {
       "path": "/api/sync-cron",
-      "schedule": "0 * * * *",
-      "description": "Hourly Gumroad product synchronization"
+      "schedule": "0 3 * * *"
     }
   ],
   "env": {
