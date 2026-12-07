@@ -29,6 +29,11 @@
       "dest": "/api/sync-gumroad.js"
     },
     {
+      "src": "/api/image(.*)",
+      "methods": ["GET", "OPTIONS"],
+      "dest": "/api/image.js"
+    },
+    {
       "src": "/api/sync-cron",
       "methods": ["GET", "OPTIONS"],
       "dest": "/api/sync-cron.js"

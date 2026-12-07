@@ -23,6 +23,11 @@ export default function ProductDetails() {
   const [isLoading, setIsLoading] = useState(!product);
   const [error, setError] = useState('');
 
+  const imageProxy = (url) => {
+    if (!url) return url;
+    return `/api/image?url=${encodeURIComponent(url)}`;
+  };
+
   useEffect(() => {
     if (product) {
       setIsLoading(false);
@@ -159,7 +164,7 @@ export default function ProductDetails() {
             <SwiperSlide>
               <div className="relative aspect-square w-full overflow-hidden rounded-xl md:aspect-[16/9]">
                 <img
-                  src={product.preview_url}
+                  src={imageProxy(product.preview_url)}
                   alt="product"
                   className="h-full w-full object-cover"
                 />
@@ -201,7 +206,7 @@ export default function ProductDetails() {
           >
             <SwiperSlide>
               <img
-                src={product.preview_url}
+                src={imageProxy(product.preview_url)}
                 alt="product-thumb"
                 className="h-20 w-full cursor-pointer rounded-lg object-cover sm:h-32"
               />

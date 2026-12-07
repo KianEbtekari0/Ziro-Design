@@ -15,6 +15,11 @@ import { Skeleton } from '../components/skeleton';
 const CACHE_KEY = 'shopProducts';
 const CACHE_DURATION = 5 * 60 * 1000;
 
+const imageProxy = (url) => {
+  if (!url) return url;
+  return `/api/image?url=${encodeURIComponent(url)}`;
+};
+
 const getCachedShopProducts = () => {
   try {
     const cached = sessionStorage.getItem(CACHE_KEY);
@@ -270,7 +275,7 @@ export default function AllProducts() {
                   >
                     <div
                       className="model flex h-[350px] w-full rounded-[48px] bg-cover bg-center p-2 [text-shadow:_0_1px_10px_#000]"
-                      style={{ backgroundImage: `url(${product.preview_url})` }}
+                      style={{ backgroundImage: `url(${imageProxy(product.preview_url)})` }}
                     >
                       <div className="flex w-full flex-col self-end">
                         <GlassElement

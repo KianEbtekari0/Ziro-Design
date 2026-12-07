@@ -22,6 +22,11 @@ const CACHE_KEY = 'gumroadProducts';
 const CACHE_DURATION = 5 * 60 * 1000;
 const API_BASE = '/api/products';
 
+const imageProxy = (url) => {
+  if (!url) return url;
+  return `/api/image?url=${encodeURIComponent(url)}`;
+};
+
 // --------------------------------------------------
 // Helpers
 // --------------------------------------------------
@@ -287,7 +292,7 @@ function ProductCard({ product, variants }) {
       className="group relative block h-[320px] w-full overflow-hidden rounded-[36px] outline-none transition-transform duration-500 hover:-translate-y-1 focus-visible:ring-2 focus-visible:ring-white sm:h-[350px] sm:rounded-[48px]"
       aria-label={`View ${product.name}`}
     >
-      <LazyImage src={product.preview_url} alt={product.name} />
+      <LazyImage src={imageProxy(product.preview_url)} alt={product.name} />
 
       <div className="absolute inset-x-2 bottom-2 z-10">
         <GlassElement
@@ -362,7 +367,6 @@ export default function Products() {
         setVariantsMap(cached.variantsMap);
         setCategories(cached.categories);
         setIsLoading(false);
-        setStaleWarning(true);
         return;
       }
 
