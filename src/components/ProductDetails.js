@@ -7,7 +7,6 @@ import cube from '../assets/images/icons/cube.svg';
 import delivery from '../assets/images/icons/delivery.svg';
 import folder from '../assets/images/icons/folder.svg';
 
-import { GlassElement } from './GlassElement/GlassElement';
 import { Skeleton } from './skeleton';
 
 export default function ProductDetails() {
