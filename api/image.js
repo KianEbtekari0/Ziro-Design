@@ -2,6 +2,7 @@ const ALLOWED_HOSTS = new Set([
   'gumroad.com',
   'www.gumroad.com',
   'assets.gumroad.com',
+  'public-files.gumroad.com',
 ]);
 
 function isAllowedGumroadUrl(url) {
