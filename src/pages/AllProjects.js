@@ -5,6 +5,7 @@ import Box from '@mui/material/Box';
 import DarkVeil from '../components/DarkVeil';
 import Masonry from '@mui/lab/Masonry';
 import { Skeleton } from '../components/skeleton';
+import SEO from '../components/SEO';
 
 const projects = [
   { id: 1, title: 'product2', preview_url: 'projects/12.webp', tags: 'VFX Video' },
@@ -28,6 +29,11 @@ function AllProjects() {
 
   return (
     <div className="container">
+      <SEO
+        title="Gallery of Projects — Ziro Design"
+        description="View the gallery of 3D, VFX, and design projects by Ziro Design."
+        canonical="https://ziro-design.vercel.app/allprojects"
+      />
       <div className="absolute left-0 top-0 z-0 h-[300px] w-full lg:h-[500px]">
         <DarkVeil speed={0.75} scanlineFrequency={5} scanlineIntensity={0} warpAmount={4} />
       </div>

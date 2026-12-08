@@ -2,6 +2,7 @@ import { useRef, useState, useEffect } from 'react';
 import { Link } from 'react-router';
 import gsap from 'gsap';
 import { GlassElement } from '../components/GlassElement/GlassElement';
+import SEO from '../components/SEO';
 import house from '../assets/images/icons/collectionHouse.svg';
 import car from '../assets/images/icons/collectionCar.svg';
 import character from '../assets/images/icons/collectionCharacter.svg';
@@ -152,6 +153,11 @@ export default function AllProducts() {
 
   return (
     <div id="shop">
+      <SEO
+        title="Shop — Ziro Design"
+        description="Browse and purchase premium 3D objects and digital products from Ziro Design."
+        canonical="https://ziro-design.vercel.app/shop"
+      />
       <div className="h-screen">
         <img
           className="absolute left-0 top-0 h-screen w-full object-cover"
@@ -218,9 +224,9 @@ export default function AllProducts() {
             </div>
 
             <div className="row-start-0 xl:row-start-2">
-              <h1 className="font-Neue-Montreal-Bold text-3xl tracking-3pct text-white sm:text-5xl lg:text-6xl xl:text-7xl 2xl:text-8xl">
+              <h2 className="font-Neue-Montreal-Bold text-3xl tracking-3pct text-white sm:text-5xl lg:text-6xl xl:text-7xl 2xl:text-8xl">
                 The Collections
-              </h1>
+              </h2>
               <p className="mt-5 font-Neue-Montreal-Bold text-xs leading-relaxed tracking-3pct text-white sm:mt-10 sm:text-xl xl:text-2xl">
                 A versatile designer skilled in 2D design, 3D modeling, motion graphics, and Blender. With a strong creative vision and mastof design principles, they
                 <span className="text-secondery">

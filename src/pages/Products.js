@@ -8,6 +8,7 @@ import RippleGrid from '../components/RippleGrid';
 import Categories from '../components/Categories';
 import { Skeleton } from '../components/skeleton';
 import { CategorySkeleton } from '../components/CategorySkeleton';
+import SEO from '../components/SEO';
 
 import dotIcon from '../assets/images/icons/redDot.svg';
 import arrow from '../assets/images/icons/arrow.svg';
@@ -551,6 +552,11 @@ export default function Products() {
 
   return (
     <>
+      <SEO
+        title="Products — Ziro Design"
+        description="Explore the full collection of 3D products from Ziro Design."
+        canonical="https://ziro-design.vercel.app/products"
+      />
       {/* Background */}
 
       <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-full" aria-hidden="true">

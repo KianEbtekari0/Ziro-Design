@@ -8,6 +8,7 @@ import delivery from '../assets/images/icons/delivery.svg';
 import folder from '../assets/images/icons/folder.svg';
 
 import { Skeleton } from './skeleton';
+import SEO from '../components/SEO';
 
 export default function ProductDetails() {
   const { id } = useParams();
@@ -122,6 +123,11 @@ export default function ProductDetails() {
   const displayVariants = Array.isArray(variants) ? variants : [];
   const productImage = imageProxy(product.preview_url);
 
+  const pageTitle = product ? `${product.name} — Ziro Design` : 'Product — Ziro Design';
+  const pageDescription = product
+    ? product.description || `Discover ${product.name}, a premium 3D product from Ziro Design.`
+    : 'Discover premium 3D products from Ziro Design.';
+
   const shoppingItems = [
     {
       icon: calendar,
@@ -147,6 +153,36 @@ export default function ProductDetails() {
 
   return (
     <section className="container mx-auto flex flex-col px-4 pb-20 pt-24 sm:pt-32 lg:pt-36">
+      <SEO
+        title={pageTitle}
+        description={pageDescription}
+        canonical={`https://ziro-design.vercel.app/product/${id}`}
+      />
+      {product && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'BreadcrumbList',
+              itemListElement: [
+                {
+                  '@type': 'ListItem',
+                  position: 1,
+                  name: 'Products',
+                  item: 'https://ziro-design.vercel.app/products',
+                },
+                {
+                  '@type': 'ListItem',
+                  position: 2,
+                  name: product.name,
+                  item: `https://ziro-design.vercel.app/product/${id}`,
+                },
+              ],
+            }),
+          }}
+        />
+      )}
       {/* Breadcrumb */}
       <nav className="mb-8 flex items-center gap-3 text-sm sm:mb-10">
         <Link
