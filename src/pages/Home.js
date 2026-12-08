@@ -13,6 +13,7 @@ import ScrollSmoother from 'gsap/ScrollSmoother';
 import playImg from '../assets/images/icons/play.svg';
 import trendUp from '../assets/images/icons/trend-up.svg';
 import { GlassElement } from '../components/GlassElement/GlassElement';
+import { useTranslation } from '../i18n/hooks/useTranslation';
 
 const bgVideo = new URL('../assets/images/magas 2.webp', import.meta.url).href;
 
@@ -160,6 +161,7 @@ const exitFullscreenAndSettle = async () => {
  * (که GlassElement سنگین داره) اصلاً دوباره رندر نمی‌شه.
  */
 const ShowreelPlayer = forwardRef(function ShowreelPlayer({ thumbRef }, ref) {
+  const { t, dir } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
@@ -427,11 +429,11 @@ const ShowreelPlayer = forwardRef(function ShowreelPlayer({ thumbRef }, ref) {
           break;
         case 'ArrowRight':
           event.preventDefault();
-          seekBy(5);
+          seekBy(dir === 'rtl' ? -5 : 5);
           break;
         case 'ArrowLeft':
           event.preventDefault();
-          seekBy(-5);
+          seekBy(dir === 'rtl' ? 5 : -5);
           break;
         case 'm':
         case 'M':
@@ -449,7 +451,7 @@ const ShowreelPlayer = forwardRef(function ShowreelPlayer({ thumbRef }, ref) {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, close, togglePlay, seekBy, toggleMute, toggleFullscreen, handleActivity]);
+  }, [isOpen, close, togglePlay, seekBy, toggleMute, toggleFullscreen, handleActivity, dir]);
 
   /* ------------------------------- fullscreen ------------------------------- */
 
@@ -497,7 +499,7 @@ const ShowreelPlayer = forwardRef(function ShowreelPlayer({ thumbRef }, ref) {
       ref={overlayRef}
       role="dialog"
       aria-modal="true"
-      aria-label="Video player"
+      aria-label={t('home.videoPlayerAria')}
       aria-hidden="true"
       onMouseMove={handleActivity}
       onTouchStart={handleActivity}
@@ -545,20 +547,20 @@ const ShowreelPlayer = forwardRef(function ShowreelPlayer({ thumbRef }, ref) {
         >
           <div className="min-w-0">
             <p className="font-Neue-Montreal-Medium text-[10px] uppercase tracking-[0.35em] text-white/60 sm:text-[11px]">
-              Showreel
+              {t('home.showreel')}
             </p>
             <h2 className="mt-1 truncate font-Neue-Montreal-Bold text-base uppercase tracking-3pct text-white sm:text-xl lg:text-2xl">
-              Safarpoor 3D & Film
+              {t('home.showreelTitle')}
             </h2>
           </div>
 
           <button
             type="button"
             onClick={close}
-            aria-label="Close video"
+            aria-label={t('home.closeVideoAria')}
             className="flex shrink-0 items-center gap-2 rounded-full border border-white/15 bg-black/30 px-3 py-2.5 text-xs text-white backdrop-blur-md transition-colors hover:bg-black/50 sm:px-4 sm:text-sm"
           >
-            <span className="hidden font-Neue-Montreal-Bold sm:inline">Close</span>
+            <span className="hidden font-Neue-Montreal-Bold sm:inline">{t('common.close')}</span>
             <CloseIcon className="h-4 w-4" />
           </button>
         </div>
@@ -568,11 +570,15 @@ const ShowreelPlayer = forwardRef(function ShowreelPlayer({ thumbRef }, ref) {
           <button
             type="button"
             onClick={togglePlay}
-            aria-label="Play video"
+            aria-label={t('home.playVideoAria')}
             className="absolute inset-0 z-10 flex items-center justify-center"
           >
             <span className="flex h-14 w-14 items-center justify-center rounded-full border border-white/40 bg-black/30 text-white backdrop-blur-sm transition-transform duration-300 hover:scale-105 sm:h-16 sm:w-16">
-              <PlayIcon className="h-6 w-6 translate-x-[2px] sm:h-7 sm:w-7" />
+              <PlayIcon
+                className={`h-6 w-6 sm:h-7 sm:w-7 ${
+                  dir === 'rtl' ? '-translate-x-[2px]' : 'translate-x-[2px]'
+                }`}
+              />
             </span>
           </button>
         )}
@@ -594,7 +600,7 @@ const ShowreelPlayer = forwardRef(function ShowreelPlayer({ thumbRef }, ref) {
                 <button
                   type="button"
                   onClick={togglePlay}
-                  aria-label={isPlaying ? 'Pause video' : 'Play video'}
+                  aria-label={isPlaying ? t('home.pauseVideoAria') : t('home.playVideoAria')}
                   className="flex h-12 w-12 shrink-0 items-center justify-center text-white transition-opacity duration-200 hover:opacity-70"
                 >
                   {isPlaying ? <PauseIcon className="h-6 w-6" /> : <PlayIcon className="h-6 w-6" />}
@@ -613,11 +619,11 @@ const ShowreelPlayer = forwardRef(function ShowreelPlayer({ thumbRef }, ref) {
                     step={0.1}
                     value={duration ? Math.min(currentTime, duration) : 0}
                     onChange={handleSeek}
-                    aria-label="Video progress"
+                    aria-label={t('home.videoProgressAria')}
                     className="player-timeline h-[3px] w-full cursor-pointer appearance-none rounded-full outline-none [&::-moz-range-thumb]:h-[12px] [&::-moz-range-thumb]:w-[12px] [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:shadow-[0_0_8px_rgba(255,255,255,0.4)] [&::-webkit-slider-thumb]:h-[12px] [&::-webkit-slider-thumb]:w-[12px] [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-0 [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow-[0_0_8px_rgba(255,255,255,0.4)]"
                     style={{
                       background: `linear-gradient(
-                        to right,
+                        to ${dir === 'rtl' ? 'left' : 'right'},
                         #FFFFFF 0%,
                         #FFFFFF ${progress}%,
                         #D9D9D9 ${progress}%,
@@ -632,7 +638,7 @@ const ShowreelPlayer = forwardRef(function ShowreelPlayer({ thumbRef }, ref) {
                 <button
                   type="button"
                   onClick={toggleMute}
-                  aria-label={isMuted ? 'Unmute video' : 'Mute video'}
+                  aria-label={isMuted ? t('home.unmuteVideoAria') : t('home.muteVideoAria')}
                   className="flex h-12 w-12 shrink-0 items-center justify-center text-white transition-opacity duration-200 hover:opacity-60"
                 >
                   {isMuted ? <MuteIcon className="h-6 w-6" /> : <VolumeIcon className="h-6 w-6" />}
@@ -643,7 +649,9 @@ const ShowreelPlayer = forwardRef(function ShowreelPlayer({ thumbRef }, ref) {
                 <button
                   type="button"
                   onClick={toggleFullscreen}
-                  aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+                  aria-label={
+                    isFullscreen ? t('home.exitFullscreenAria') : t('home.enterFullscreenAria')
+                  }
                   className="flex h-12 w-12 shrink-0 items-center justify-center text-white transition-opacity duration-200 hover:opacity-60"
                 >
                   <ExpandIcon className="h-6 w-6" isFullscreen={isFullscreen} />
@@ -661,6 +669,7 @@ const ShowreelPlayer = forwardRef(function ShowreelPlayer({ thumbRef }, ref) {
 /* ---------------------------------- Page ---------------------------------- */
 
 export default function Home() {
+  const { t, dir } = useTranslation();
   const thumbRef = useRef(null);
   const playerRef = useRef(null);
 
@@ -671,7 +680,7 @@ export default function Home() {
       {/* ✅ Responsive background image */}
       <img
         src={bgVideo}
-        alt="Hero Background"
+        alt={t('home.heroImageAlt')}
         className="h-full w-full object-cover"
         width={1920}
         height={1080}
@@ -683,12 +692,12 @@ export default function Home() {
       {/* ✅ Overlay content */}
       <div className="absolute top-0 z-10 flex h-screen w-full flex-col items-center justify-center gap-4 text-center sm:gap-10">
         <h1 className="max-w-2xl px-5 font-Neue-Montreal-Bold text-4xl uppercase tracking-3pct text-white sm:text-5xl lg:max-w-[1100px] lg:text-6xl xl:text-8xl">
-          Safarpoor 3D & Film Artist Designer
+          {t('home.heroTitle')}
         </h1>
 
         <button
           className="flex h-[35px] w-[115px] cursor-pointer items-center justify-center rounded-3xl font-Neue-Montreal-Regular text-xs text-white sm:h-[43px] sm:w-[135px] sm:text-sm xl:h-[45px] xl:w-[157px] xl:text-base"
-          aria-label="Explore projects"
+          aria-label={t('home.exploreProjectsAria')}
         >
           <GlassElement
             width={100}
@@ -699,11 +708,12 @@ export default function Home() {
             center="flex"
             chromaticAberration={5}
           >
-            Explore now
+            {t('home.exploreNow')}
             <img
               src={trendUp}
-              className="ml-2 mt-0.5 w-2 xl:w-3"
-              alt="trend up"
+              className="ms-2 mt-0.5 w-2 dir-flip xl:w-3"
+              alt=""
+              aria-hidden="true"
               loading="lazy"
               decoding="async"
             />
@@ -718,8 +728,8 @@ export default function Home() {
           onPointerEnter={warmUpPlayer}
           onFocus={warmUpPlayer}
           onTouchStart={warmUpPlayer}
-          aria-label="Watch the full showreel"
-          className="group absolute bottom-4 right-4 z-30 cursor-pointer overflow-hidden rounded-[38px] text-left sm:bottom-5 xl:bottom-6 xl:right-6 xl:w-[320px]"
+          aria-label={t('home.watchShowreelAria')}
+          className="group absolute bottom-4 end-4 z-30 cursor-pointer overflow-hidden rounded-[38px] text-start sm:bottom-5 xl:bottom-6 xl:end-6 xl:w-[320px]"
         >
           <GlassElement
             height={100}
@@ -735,7 +745,7 @@ export default function Home() {
                 <img
                   src={bgVideo}
                   className="h-[92px] w-[146px] object-cover sm:h-[104px] sm:w-[160px] xl:h-[107.5px] xl:w-[206px]"
-                  alt="Video preview"
+                  alt={t('home.videoPreviewAlt')}
                   loading="lazy"
                   decoding="async"
                   fetchPriority="low"
@@ -744,7 +754,9 @@ export default function Home() {
                 {/* hover play hint */}
                 <span className="absolute inset-0 flex items-center justify-center bg-black/25 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
                   <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-black">
-                    <PlayIcon className="h-5 w-5 translate-x-[1px]" />
+                    <PlayIcon
+                      className={`h-5 w-5 ${dir === 'rtl' ? '-translate-x-[1px]' : 'translate-x-[1px]'}`}
+                    />
                   </span>
                 </span>
               </div>
@@ -752,7 +764,7 @@ export default function Home() {
               {/* ✅ Right text section */}
               <div className="hidden h-[107.5px] flex-col justify-between px-2 xl:flex">
                 <p className="font-Neue-Montreal-Medium text-xl leading-snug text-white">
-                  Discover full video
+                  {t('home.discoverFullVideo')}
                 </p>
                 <span className="mb-1 flex h-8 w-8 items-center justify-center self-end rounded-full bg-black">
                   <img src={playImg} alt="" className="h-4 w-4" loading="lazy" decoding="async" />

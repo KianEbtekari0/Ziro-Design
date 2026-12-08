@@ -1,15 +1,134 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://ziro-design.vercel.app/</loc>
+    <loc>https://ziro-design.vercel.app/en/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ziro-design.vercel.app/en/" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://ziro-design.vercel.app/fa/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ziro-design.vercel.app/ar/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ziro-design.vercel.app/fr/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ziro-design.vercel.app/en/" />
   </url>
   <url>
-    <loc>https://ziro-design.vercel.app/shop</loc>
+    <loc>https://ziro-design.vercel.app/fa/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ziro-design.vercel.app/en/" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://ziro-design.vercel.app/fa/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ziro-design.vercel.app/ar/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ziro-design.vercel.app/fr/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ziro-design.vercel.app/en/" />
   </url>
   <url>
-    <loc>https://ziro-design.vercel.app/products</loc>
+    <loc>https://ziro-design.vercel.app/ar/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ziro-design.vercel.app/en/" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://ziro-design.vercel.app/fa/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ziro-design.vercel.app/ar/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ziro-design.vercel.app/fr/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ziro-design.vercel.app/en/" />
   </url>
   <url>
-    <loc>https://ziro-design.vercel.app/allprojects</loc>
+    <loc>https://ziro-design.vercel.app/fr/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ziro-design.vercel.app/en/" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://ziro-design.vercel.app/fa/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ziro-design.vercel.app/ar/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ziro-design.vercel.app/fr/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ziro-design.vercel.app/en/" />
+  </url>
+
+  <url>
+    <loc>https://ziro-design.vercel.app/en/shop</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ziro-design.vercel.app/en/shop" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://ziro-design.vercel.app/fa/shop" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ziro-design.vercel.app/ar/shop" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ziro-design.vercel.app/fr/shop" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ziro-design.vercel.app/en/shop" />
+  </url>
+  <url>
+    <loc>https://ziro-design.vercel.app/fa/shop</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ziro-design.vercel.app/en/shop" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://ziro-design.vercel.app/fa/shop" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ziro-design.vercel.app/ar/shop" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ziro-design.vercel.app/fr/shop" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ziro-design.vercel.app/en/shop" />
+  </url>
+  <url>
+    <loc>https://ziro-design.vercel.app/ar/shop</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ziro-design.vercel.app/en/shop" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://ziro-design.vercel.app/fa/shop" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ziro-design.vercel.app/ar/shop" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ziro-design.vercel.app/fr/shop" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ziro-design.vercel.app/en/shop" />
+  </url>
+  <url>
+    <loc>https://ziro-design.vercel.app/fr/shop</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ziro-design.vercel.app/en/shop" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://ziro-design.vercel.app/fa/shop" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ziro-design.vercel.app/ar/shop" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ziro-design.vercel.app/fr/shop" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ziro-design.vercel.app/en/shop" />
+  </url>
+
+  <url>
+    <loc>https://ziro-design.vercel.app/en/products</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ziro-design.vercel.app/en/products" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://ziro-design.vercel.app/fa/products" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ziro-design.vercel.app/ar/products" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ziro-design.vercel.app/fr/products" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ziro-design.vercel.app/en/products" />
+  </url>
+  <url>
+    <loc>https://ziro-design.vercel.app/fa/products</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ziro-design.vercel.app/en/products" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://ziro-design.vercel.app/fa/products" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ziro-design.vercel.app/ar/products" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ziro-design.vercel.app/fr/products" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ziro-design.vercel.app/en/products" />
+  </url>
+  <url>
+    <loc>https://ziro-design.vercel.app/ar/products</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ziro-design.vercel.app/en/products" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://ziro-design.vercel.app/fa/products" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ziro-design.vercel.app/ar/products" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ziro-design.vercel.app/fr/products" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ziro-design.vercel.app/en/products" />
+  </url>
+  <url>
+    <loc>https://ziro-design.vercel.app/fr/products</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ziro-design.vercel.app/en/products" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://ziro-design.vercel.app/fa/products" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ziro-design.vercel.app/ar/products" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ziro-design.vercel.app/fr/products" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ziro-design.vercel.app/en/products" />
+  </url>
+
+  <url>
+    <loc>https://ziro-design.vercel.app/en/allprojects</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ziro-design.vercel.app/en/allprojects" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://ziro-design.vercel.app/fa/allprojects" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ziro-design.vercel.app/ar/allprojects" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ziro-design.vercel.app/fr/allprojects" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ziro-design.vercel.app/en/allprojects" />
+  </url>
+  <url>
+    <loc>https://ziro-design.vercel.app/fa/allprojects</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ziro-design.vercel.app/en/allprojects" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://ziro-design.vercel.app/fa/allprojects" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ziro-design.vercel.app/ar/allprojects" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ziro-design.vercel.app/fr/allprojects" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ziro-design.vercel.app/en/allprojects" />
+  </url>
+  <url>
+    <loc>https://ziro-design.vercel.app/ar/allprojects</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ziro-design.vercel.app/en/allprojects" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://ziro-design.vercel.app/fa/allprojects" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ziro-design.vercel.app/ar/allprojects" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ziro-design.vercel.app/fr/allprojects" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ziro-design.vercel.app/en/allprojects" />
+  </url>
+  <url>
+    <loc>https://ziro-design.vercel.app/fr/allprojects</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ziro-design.vercel.app/en/allprojects" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://ziro-design.vercel.app/fa/allprojects" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://ziro-design.vercel.app/ar/allprojects" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ziro-design.vercel.app/fr/allprojects" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ziro-design.vercel.app/en/allprojects" />
   </url>
 </urlset>

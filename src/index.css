@@ -141,6 +141,52 @@
       --y: 20px; /* vertical offset (no percentage) */
     }
   }
+
+  /* ------------------------------------------------------------------ */
+  /* RTL / Arabic-script typography                                      */
+  /* ------------------------------------------------------------------ */
+  [data-lang='fa'] body,
+  [data-lang='ar'] body {
+    font-family: 'Vazirmatn', 'Neue Montreal Regular', system-ui, sans-serif;
+  }
+
+  [data-lang='fa'] .font-Neue-Montreal-Regular,
+  [data-lang='ar'] .font-Neue-Montreal-Regular {
+    font-family: 'Vazirmatn', 'Neue Montreal Regular', system-ui, sans-serif;
+    font-weight: 400;
+  }
+
+  [data-lang='fa'] .font-Neue-Montreal-Medium,
+  [data-lang='ar'] .font-Neue-Montreal-Medium {
+    font-family: 'Vazirmatn', 'Neue Montreal Medium', system-ui, sans-serif;
+    font-weight: 500;
+  }
+
+  [data-lang='fa'] .font-Neue-Montreal-Bold,
+  [data-lang='ar'] .font-Neue-Montreal-Bold {
+    font-family: 'Vazirmatn', 'Neue Montreal Bold', system-ui, sans-serif;
+    font-weight: 700;
+  }
+
+  /* Arabic script is connected; letter-spacing breaks the joins. */
+  [data-lang='fa'] *,
+  [data-lang='ar'] * {
+    letter-spacing: normal !important;
+  }
+
+  [data-lang='fa'] h1,
+  [data-lang='fa'] h2,
+  [data-lang='fa'] h3,
+  [data-lang='ar'] h1,
+  [data-lang='ar'] h2,
+  [data-lang='ar'] h3 {
+    line-height: 1.35;
+  }
+
+  /* Mirrors directional artwork without fighting transform-based utilities. */
+  [dir='rtl'] .dir-flip {
+    scale: -1 1;
+  }
 }
 
 @layer components {

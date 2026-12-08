@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
-import { useParams, Link, useLocation } from 'react-router';
+import { useParams, useLocation } from 'react-router';
 
+import { LocalizedLink } from '../i18n';
+import { useTranslation } from '../i18n/hooks/useTranslation';
+import { localizePath } from '../i18n/utils/localizePath';
 import rightArrow from '../assets/images/icons/right-arrow.svg';
 import calendar from '../assets/images/icons/calendar.svg';
 import cube from '../assets/images/icons/cube.svg';
@@ -11,6 +14,7 @@ import { Skeleton } from './skeleton';
 import SEO from '../components/SEO';
 
 export default function ProductDetails() {
+  const { t, language, dir } = useTranslation();
   const { id } = useParams();
   const location = useLocation();
 
@@ -47,15 +51,13 @@ export default function ProductDetails() {
         });
 
         if (!response.ok) {
-          throw new Error(
-            response.status === 404 ? 'Product not found.' : 'Unable to load product details.'
-          );
+          throw new Error(response.status === 404 ? 'notFound' : 'loadError');
         }
 
         const data = await response.json();
 
         if (!data.success || !data.product) {
-          throw new Error(data.error || 'Unable to load product details.');
+          throw new Error('loadError');
         }
 
         setProduct(data.product);
@@ -63,7 +65,7 @@ export default function ProductDetails() {
         if (err.name === 'AbortError') return;
 
         console.error('Failed to fetch product:', err);
-        setError(err.message || 'Unable to load product details.');
+        setError(err.message === 'notFound' ? 'notFound' : 'loadError');
       } finally {
         if (!controller.signal.aborted) {
           setIsLoading(false);
@@ -103,16 +105,20 @@ export default function ProductDetails() {
           !
         </div>
 
-        <h2 className="mt-6 font-Neue-Montreal-Bold text-2xl text-white">Something went wrong</h2>
+        <h2 className="mt-6 font-Neue-Montreal-Bold text-2xl text-white">
+          {t('common.somethingWentWrong')}
+        </h2>
 
-        <p className="mt-3 max-w-md font-Neue-Montreal-Medium text-sm text-white/50">{error}</p>
+        <p className="mt-3 max-w-md font-Neue-Montreal-Medium text-sm text-white/50">
+          {error === 'notFound' ? t('productDetails.notFound') : t('productDetails.loadError')}
+        </p>
 
         <button
           type="button"
           onClick={() => setRetryCount((prev) => prev + 1)}
           className="mt-8 rounded-full bg-white px-8 py-3 font-Neue-Montreal-Bold text-sm text-[#171717] transition-all duration-300 hover:bg-white/80 hover:shadow-lg"
         >
-          Try Again
+          {t('common.tryAgain')}
         </button>
       </section>
     );
@@ -123,41 +129,42 @@ export default function ProductDetails() {
   const displayVariants = Array.isArray(variants) ? variants : [];
   const productImage = imageProxy(product.preview_url);
 
-  const pageTitle = product ? `${product.name} — Ziro Design` : 'Product — Ziro Design';
+  const pageTitle = product
+    ? t('meta.product.title', { name: product.name })
+    : t('meta.product.fallbackTitle');
   const pageDescription = product
-    ? product.description || `Discover ${product.name}, a premium 3D product from Ziro Design.`
-    : 'Discover premium 3D products from Ziro Design.';
+    ? product.description || t('meta.product.description', { name: product.name })
+    : t('meta.product.fallbackDescription');
 
   const shoppingItems = [
     {
       icon: calendar,
-      title: 'Time',
-      description: 'Instant access',
+      title: t('productDetails.time'),
+      description: t('productDetails.instantAccess'),
     },
     {
       icon: delivery,
-      title: 'Delivery',
-      description: 'Digital delivery',
+      title: t('productDetails.delivery'),
+      description: t('productDetails.digitalDelivery'),
     },
     {
       icon: cube,
-      title: 'Product',
-      description: 'Premium quality',
+      title: t('productDetails.productType'),
+      description: t('productDetails.premiumQuality'),
     },
     {
       icon: folder,
-      title: 'Format',
-      description: 'Digital files',
+      title: t('productDetails.format'),
+      description: t('productDetails.digitalFiles'),
     },
   ];
 
+  const breadcrumbUrl = localizePath('/products', language);
+  const productUrl = localizePath(`/product/${id}`, language);
+
   return (
     <section className="container mx-auto flex flex-col px-4 pb-20 pt-24 sm:pt-32 lg:pt-36">
-      <SEO
-        title={pageTitle}
-        description={pageDescription}
-        canonical={`https://ziro-design.vercel.app/product/${id}`}
-      />
+      <SEO path={`/product/${id}`} title={pageTitle} description={pageDescription} />
       {product && (
         <script
           type="application/ld+json"
@@ -169,14 +176,14 @@ export default function ProductDetails() {
                 {
                   '@type': 'ListItem',
                   position: 1,
-                  name: 'Products',
-                  item: 'https://ziro-design.vercel.app/products',
+                  name: t('productDetails.productsBreadcrumb'),
+                  item: `https://ziro-design.vercel.app${breadcrumbUrl}`,
                 },
                 {
                   '@type': 'ListItem',
                   position: 2,
                   name: product.name,
-                  item: `https://ziro-design.vercel.app/product/${id}`,
+                  item: `https://ziro-design.vercel.app${productUrl}`,
                 },
               ],
             }),
@@ -184,14 +191,22 @@ export default function ProductDetails() {
         />
       )}
       {/* Breadcrumb */}
-      <nav className="mb-8 flex items-center gap-3 text-sm sm:mb-10">
-        <Link
+      <nav
+        className="mb-8 flex items-center gap-3 text-sm sm:mb-10"
+        aria-label={t('productDetails.breadcrumbAria')}
+      >
+        <LocalizedLink
           to="/products"
           className="flex items-center gap-2 text-white/45 transition-colors hover:text-white"
         >
-          <img src={rightArrow} alt="" className="h-3 w-3 rotate-180 opacity-60" />
-          Products
-        </Link>
+          <img
+            src={rightArrow}
+            alt=""
+            aria-hidden="true"
+            className={`h-3 w-3 rotate-180 opacity-60 ${dir === 'rtl' ? 'dir-flip' : ''}`}
+          />
+          {t('productDetails.productsBreadcrumb')}
+        </LocalizedLink>
 
         <span className="text-white/20">/</span>
 
@@ -208,12 +223,12 @@ export default function ProductDetails() {
               {productImage ? (
                 <img
                   src={productImage}
-                  alt={product.name}
+                  alt={t('productDetails.productImageAlt', { name: product.name })}
                   className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.025]"
                 />
               ) : (
                 <div className="flex h-full items-center justify-center text-white/30">
-                  Image unavailable
+                  {t('productDetails.imageUnavailable')}
                 </div>
               )}
 
@@ -222,7 +237,7 @@ export default function ProductDetails() {
 
               {/* Variants */}
               {displayVariants.length > 0 && (
-                <div className="absolute left-4 top-4 flex max-w-[85%] flex-wrap gap-2 sm:left-6 sm:top-6">
+                <div className="absolute start-4 top-4 flex max-w-[85%] flex-wrap gap-2 sm:start-6 sm:top-6">
                   {displayVariants.map((tag, index) => (
                     <span
                       key={`${tag}-${index}`}
@@ -235,9 +250,9 @@ export default function ProductDetails() {
               )}
 
               {/* Image Label */}
-              <div className="absolute bottom-4 left-4 sm:bottom-6 sm:left-6">
+              <div className="absolute bottom-4 start-4 sm:bottom-6 sm:start-6">
                 <span className="rounded-full border border-white/15 bg-black/35 px-4 py-2 text-xs text-white/80 backdrop-blur-xl">
-                  Product Preview
+                  {t('productDetails.productPreview')}
                 </span>
               </div>
             </div>
@@ -246,10 +261,12 @@ export default function ProductDetails() {
           {/* Gallery Caption */}
           <div className="mt-4 flex items-center justify-between px-1">
             <p className="font-Neue-Montreal-Medium text-xs text-white/40 sm:text-sm">
-              Explore the product preview
+              {t('productDetails.explorePreview')}
             </p>
 
-            <span className="font-Neue-Montreal-Medium text-xs text-white/30">01 / 01</span>
+            <span className="font-Neue-Montreal-Medium text-xs text-white/30">
+              {t('productDetails.galleryCount')}
+            </span>
           </div>
         </div>
 
@@ -259,7 +276,7 @@ export default function ProductDetails() {
           <div className="border-b border-white/[0.08] pb-6 sm:pb-8">
             <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 font-Neue-Montreal-Medium text-[10px] uppercase tracking-[0.16em] text-white/50 sm:text-xs">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              Digital Product
+              {t('productDetails.digitalProduct')}
             </span>
 
             <h1 className="max-w-2xl break-words font-Neue-Montreal-Bold text-3xl leading-[1.15] tracking-[-0.04em] text-white sm:text-4xl lg:text-5xl xl:text-[56px]">
@@ -268,9 +285,14 @@ export default function ProductDetails() {
 
             <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
               <div>
-                <p className="mb-1 font-Neue-Montreal-Medium text-xs text-white/40">Price</p>
+                <p className="mb-1 font-Neue-Montreal-Medium text-xs text-white/40">
+                  {t('productDetails.price')}
+                </p>
 
-                <p className="font-Neue-Montreal-Bold text-3xl tracking-tight text-white sm:text-4xl">
+                <p
+                  dir="ltr"
+                  className="font-Neue-Montreal-Bold text-3xl tracking-tight text-white sm:text-4xl"
+                >
                   ${product.price}
                 </p>
               </div>
@@ -278,7 +300,7 @@ export default function ProductDetails() {
               <div className="flex items-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.04] px-3 py-2">
                 <span className="h-2 w-2 rounded-full bg-emerald-400" />
                 <span className="font-Neue-Montreal-Medium text-xs text-white/65">
-                  Available Now
+                  {t('productDetails.availableNow')}
                 </span>
               </div>
             </div>
@@ -288,16 +310,16 @@ export default function ProductDetails() {
           <div className="py-6 sm:py-7">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="font-Neue-Montreal-Bold text-lg text-white sm:text-xl">
-                Description & Fit
+                {t('productDetails.descriptionTitle')}
               </h2>
 
               <span className="text-[10px] uppercase tracking-[0.15em] text-white/30">
-                Overview
+                {t('productDetails.overview')}
               </span>
             </div>
 
             <p className="max-w-2xl font-Neue-Montreal-Medium text-sm leading-7 text-white/50 sm:text-base">
-              {product.description || 'No description available for this product yet.'}
+              {product.description || t('productDetails.noDescription')}
             </p>
           </div>
 
@@ -310,10 +332,14 @@ export default function ProductDetails() {
                 rel="noopener noreferrer"
                 className="group relative flex min-h-[60px] w-full items-center justify-center gap-3 overflow-hidden rounded-2xl border border-white/20 bg-white px-6 py-4 font-Neue-Montreal-Bold text-base text-[#171717] shadow-[0_8px_30px_rgba(255,255,255,0.06)] transition-all duration-300 hover:-translate-y-1 hover:bg-white/90 hover:shadow-[0_12px_40px_rgba(255,255,255,0.12)] active:translate-y-0 sm:min-h-[68px] sm:text-lg"
               >
-                <span className="relative z-10">Add to Cart</span>
+                <span className="relative z-10">{t('productDetails.addToCart')}</span>
 
                 <svg
-                  className="relative z-10 h-5 w-5 transition-transform duration-300 group-hover:translate-x-1"
+                  className={`relative z-10 h-5 w-5 transition-transform duration-300 ${
+                    dir === 'rtl'
+                      ? 'group-hover:-translate-x-1 scale-x-[-1]'
+                      : 'group-hover:translate-x-1'
+                  }`}
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -330,12 +356,12 @@ export default function ProductDetails() {
                 disabled
                 className="flex min-h-[60px] w-full cursor-not-allowed items-center justify-center rounded-2xl bg-white/20 px-6 py-4 font-Neue-Montreal-Bold text-base text-white/40"
               >
-                Purchase unavailable
+                {t('productDetails.purchaseUnavailable')}
               </button>
             )}
 
             <p className="mt-3 text-center font-Neue-Montreal-Medium text-[11px] text-white/30">
-              Secure checkout · Digital product
+              {t('productDetails.secureCheckout')}
             </p>
           </div>
 
@@ -344,10 +370,12 @@ export default function ProductDetails() {
             <div className="mb-5 flex items-center justify-between">
               <div>
                 <h2 className="font-Neue-Montreal-Bold text-lg text-white sm:text-xl">
-                  Shopping Information
+                  {t('productDetails.shoppingInfo')}
                 </h2>
 
-                <p className="mt-1 text-xs text-white/40">Everything you need to know</p>
+                <p className="mt-1 text-xs text-white/40">
+                  {t('productDetails.shoppingInfoSubtitle')}
+                </p>
               </div>
 
               <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05]">

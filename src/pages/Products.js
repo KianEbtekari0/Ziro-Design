@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
-import { Link } from 'react-router';
 import gsap from 'gsap';
 
 import { GlassElement } from '../components/GlassElement/GlassElement';
+import { LocalizedLink } from '../i18n';
+import { useTranslation } from '../i18n/hooks/useTranslation';
 import RippleGrid from '../components/RippleGrid';
 import Categories from '../components/Categories';
 import { Skeleton } from '../components/skeleton';
@@ -96,6 +97,7 @@ const buildVariantsMap = (products) => {
 // --------------------------------------------------
 
 function LazyImage({ src, alt }) {
+  const { t } = useTranslation();
   const imageRef = useRef(null);
 
   const [isVisible, setIsVisible] = useState(false);
@@ -137,7 +139,7 @@ function LazyImage({ src, alt }) {
       {isVisible && src && !hasError && (
         <img
           src={src}
-          alt={alt || 'Product preview'}
+          alt={alt || t('common.productPreview')}
           loading="lazy"
           decoding="async"
           onError={() => setHasError(true)}
@@ -148,10 +150,10 @@ function LazyImage({ src, alt }) {
       {(!src || hasError) && (
         <div
           className="flex h-full w-full items-center justify-center bg-white/[0.03]"
-          aria-label="Image unavailable"
+          aria-label={t('common.imageUnavailable')}
         >
           <span className="font-Neue-Montreal-Medium text-sm text-white/30">
-            Preview unavailable
+            {t('common.imageUnavailable')}
           </span>
         </div>
       )}
@@ -185,6 +187,8 @@ function ProductSkeleton() {
 // --------------------------------------------------
 
 function EmptyState({ searchTerm, onReset }) {
+  const { t } = useTranslation();
+
   return (
     <div className="col-span-full flex min-h-[300px] w-full flex-col items-center justify-center gap-4 rounded-[36px] border border-white/10 bg-white/[0.02] px-5 py-16 text-center">
       <div className="flex h-16 w-16 items-center justify-center rounded-full bg-white/5">
@@ -205,13 +209,13 @@ function EmptyState({ searchTerm, onReset }) {
 
       <div className="space-y-2">
         <h2 className="font-Neue-Montreal-Bold text-xl text-white sm:text-2xl">
-          No Products Found
+          {t('products.emptyTitle')}
         </h2>
 
         <p className="max-w-sm font-Neue-Montreal-Medium text-sm leading-6 text-secondery">
           {searchTerm
-            ? `We couldn't find any products matching "${searchTerm}". Try another search term.`
-            : 'There are no products available in this category.'}
+            ? t('products.emptySearch', { term: searchTerm })
+            : t('products.emptyCategory')}
         </p>
       </div>
 
@@ -220,7 +224,7 @@ function EmptyState({ searchTerm, onReset }) {
         onClick={onReset}
         className="mt-2 rounded-full bg-white px-6 py-3 font-Neue-Montreal-Bold text-sm text-[#262626] transition hover:bg-white/80"
       >
-        Explore All Products
+        {t('products.exploreAll')}
       </button>
     </div>
   );
@@ -231,23 +235,26 @@ function EmptyState({ searchTerm, onReset }) {
 // --------------------------------------------------
 
 function Pagination({ currentPage, pageCount, onPageChange }) {
+  const { t, dir, formatNumber } = useTranslation();
+
   if (pageCount <= 1) return null;
 
   const visiblePages = Array.from({ length: pageCount }, (_, index) => index + 1);
+  const flip = dir === 'rtl' ? 'dir-flip' : '';
 
   return (
     <nav
       className="mt-12 flex items-center justify-center gap-2 pb-10"
-      aria-label="Product pagination"
+      aria-label={t('products.paginationAria')}
     >
       <button
         type="button"
         disabled={currentPage === 1}
         onClick={() => onPageChange(currentPage - 1)}
-        aria-label="Previous page"
+        aria-label={t('products.previousPage')}
         className="glassBtn flex h-10 w-10 items-center justify-center rounded-xl transition disabled:cursor-not-allowed disabled:opacity-30"
       >
-        <img src={arrow} alt="" className="h-4 w-4" />
+        <img src={arrow} alt="" aria-hidden="true" className={`h-4 w-4 ${flip}`} />
       </button>
 
       {visiblePages.map((page) => (
@@ -255,13 +262,13 @@ function Pagination({ currentPage, pageCount, onPageChange }) {
           key={page}
           type="button"
           onClick={() => onPageChange(page)}
-          aria-label={`Page ${page}`}
+          aria-label={t('products.page', { page: formatNumber(page) })}
           aria-current={currentPage === page ? 'page' : undefined}
           className={`glassBtn flex h-10 w-10 items-center justify-center rounded-xl font-Neue-Montreal-Medium text-sm transition ${
             currentPage === page ? 'bg-white text-[#262626]' : 'text-white hover:bg-white/10'
           }`}
         >
-          {page}
+          {formatNumber(page)}
         </button>
       ))}
 
@@ -269,10 +276,10 @@ function Pagination({ currentPage, pageCount, onPageChange }) {
         type="button"
         disabled={currentPage === pageCount}
         onClick={() => onPageChange(currentPage + 1)}
-        aria-label="Next page"
+        aria-label={t('products.nextPage')}
         className="glassBtn flex h-10 w-10 items-center justify-center rounded-xl transition disabled:cursor-not-allowed disabled:opacity-30"
       >
-        <img src={arrow} alt="" className="h-4 w-4 rotate-180" />
+        <img src={arrow} alt="" aria-hidden="true" className={`h-4 w-4 rotate-180 ${flip}`} />
       </button>
     </nav>
   );
@@ -283,15 +290,17 @@ function Pagination({ currentPage, pageCount, onPageChange }) {
 // --------------------------------------------------
 
 function ProductCard({ product, variants }) {
+  const { t } = useTranslation();
+
   return (
-    <Link
+    <LocalizedLink
       to={`/product/${product.id}`}
       state={{
         product,
         variants: variants || [],
       }}
       className="group relative block h-[320px] w-full overflow-hidden rounded-[36px] outline-none transition-transform duration-500 hover:-translate-y-1 focus-visible:ring-2 focus-visible:ring-white sm:h-[350px] sm:rounded-[48px]"
-      aria-label={`View ${product.name}`}
+      aria-label={t('products.viewProduct', { name: product.name })}
     >
       <LazyImage src={imageProxy(product.preview_url)} alt={product.name} />
 
@@ -313,20 +322,20 @@ function ProductCard({ product, variants }) {
               <p className="min-w-0 truncate font-Neue-Montreal-Bold text-base text-white sm:text-lg">
                 {product.price}
 
-                <span className="ml-2 font-Neue-Montreal-Regular text-xs text-white/50 sm:text-sm">
-                  USD
+                <span className="ms-2 font-Neue-Montreal-Regular text-xs text-white/50 sm:text-sm">
+                  {t('common.currencyUsd')}
                 </span>
               </p>
 
               <span className="flex h-9 shrink-0 items-center justify-center gap-2 rounded-full bg-white px-4 font-Neue-Montreal-Bold text-xs text-[#262626] transition-colors group-hover:bg-white/80 sm:h-10 sm:px-5 sm:text-sm">
-                <img src={dotIcon} alt="" className="h-2 w-2" />
-                PRICE
+                <img src={dotIcon} alt="" aria-hidden="true" className="h-2 w-2" />
+                {t('common.price')}
               </span>
             </div>
           </div>
         </GlassElement>
       </div>
-    </Link>
+    </LocalizedLink>
   );
 }
 
@@ -335,6 +344,8 @@ function ProductCard({ product, variants }) {
 // --------------------------------------------------
 
 export default function Products() {
+  const { t, dir, formatNumber } = useTranslation();
+
   // Data
   const [allProducts, setAllProducts] = useState([]);
   const [variantsMap, setVariantsMap] = useState({});
@@ -430,7 +441,7 @@ export default function Products() {
           setStaleWarning(true);
           setError('');
         } else {
-          setError('Unable to load products. Please try again.');
+          setError(true);
         }
       } finally {
         if (!controller.signal.aborted) {
@@ -553,9 +564,9 @@ export default function Products() {
   return (
     <>
       <SEO
-        title="Products — Ziro Design"
-        description="Explore the full collection of 3D products from Ziro Design."
-        canonical="https://ziro-design.vercel.app/products"
+        path="/products"
+        title={t('meta.products.title')}
+        description={t('meta.products.description')}
       />
       {/* Background */}
 
@@ -568,12 +579,11 @@ export default function Products() {
 
         <section className="mt-24 flex flex-col items-center justify-center gap-5 px-3 text-center sm:mt-28">
           <h1 className="font-Neue-Montreal-Bold text-3xl uppercase tracking-3pct text-white sm:text-5xl lg:text-6xl xl:text-7xl">
-            Discover the World's Top 3D
+            {t('products.heading')}
           </h1>
 
           <p className="max-w-xs font-Neue-Montreal-Medium text-xs leading-6 tracking-3pct text-secondery sm:max-w-2xl sm:text-base xl:text-lg">
-            The opportunity to work with us is open — just drop your work email to take the first
-            step toward joining a creative and passionate team.
+            {t('products.description')}
           </p>
         </section>
 
@@ -587,16 +597,18 @@ export default function Products() {
               type="search"
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}
-              placeholder="Search products..."
-              aria-label="Search products"
-              className="glassCard h-[48px] w-full rounded-3xl p-3 pl-12 pr-5 font-Neue-Montreal-Medium text-sm text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-white/20 sm:h-[52px]"
+              placeholder={t('products.searchPlaceholder')}
+              aria-label={t('products.searchAria')}
+              className="glassCard h-[48px] w-full rounded-3xl p-3 ps-12 pe-5 font-Neue-Montreal-Medium text-sm text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-white/20 sm:h-[52px]"
             />
 
             <img
               src={rightArrow}
               alt=""
               aria-hidden="true"
-              className="pointer-events-none absolute left-5 top-1/2 h-4 w-4 -translate-y-1/2 opacity-60"
+              className={`pointer-events-none absolute start-5 top-1/2 h-4 w-4 -translate-y-1/2 opacity-60 ${
+                dir === 'rtl' ? 'dir-flip' : ''
+              }`}
             />
           </div>
 
@@ -616,7 +628,7 @@ export default function Products() {
         {!isLoading && (searchTerm || selectedCategory !== 'Discover') && (
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
             <p className="font-Neue-Montreal-Medium text-sm text-white/60">
-              {filteredProducts.length} products found
+              {t('products.found', { count: formatNumber(filteredProducts.length) })}
             </p>
 
             <button
@@ -624,7 +636,7 @@ export default function Products() {
               onClick={resetFilters}
               className="font-Neue-Montreal-Medium text-xs text-white/70 underline underline-offset-4 transition hover:text-white"
             >
-              Clear all filters
+              {t('products.clearFilters')}
             </button>
           </div>
         )}
@@ -632,12 +644,12 @@ export default function Products() {
         {/* Stale data warning */}
 
         {staleWarning && !error && (
-          <div className="mt-6 flex items-center gap-3 rounded-xl border border-amber-500/20 bg-amber-500/5 px-5 py-3 text-center sm:text-left">
-            <span className="text-amber-400" aria-label="Warning">
+          <div className="mt-6 flex items-center gap-3 rounded-xl border border-amber-500/20 bg-amber-500/5 px-5 py-3 text-center sm:text-start">
+            <span className="text-amber-400" role="img" aria-label={t('common.warning')}>
               ⚠
             </span>
             <p className="font-Neue-Montreal-Medium text-sm text-amber-200">
-              Product information may be outdated. Please try again later.
+              {t('products.staleWarning')}
             </p>
           </div>
         )}
@@ -646,16 +658,20 @@ export default function Products() {
 
         {!isLoading && error && (
           <div className="mt-12 flex flex-col items-center gap-4 rounded-3xl border border-red-400/20 bg-red-400/5 px-5 py-12 text-center">
-            <h2 className="font-Neue-Montreal-Bold text-xl text-white">Something went wrong</h2>
+            <h2 className="font-Neue-Montreal-Bold text-xl text-white">
+              {t('common.somethingWentWrong')}
+            </h2>
 
-            <p className="font-Neue-Montreal-Medium text-sm text-white/50">{error}</p>
+            <p className="font-Neue-Montreal-Medium text-sm text-white/50">
+              {t('products.loadError')}
+            </p>
 
             <button
               type="button"
               onClick={() => window.location.reload()}
               className="rounded-full bg-white px-6 py-3 font-Neue-Montreal-Bold text-sm text-[#262626] transition hover:bg-white/80"
             >
-              Try Again
+              {t('common.tryAgain')}
             </button>
           </div>
         )}
@@ -663,7 +679,7 @@ export default function Products() {
         {/* Products Grid */}
 
         {!error && (
-          <section className="relative z-10 mt-10" aria-label="All products">
+          <section className="relative z-10 mt-10" aria-label={t('products.allProductsAria')}>
             <div className="grid w-full grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 xl:grid-cols-3 xl:gap-8">
               {isLoading ? (
                 Array.from({ length: PAGE_SIZE }).map((_, index) => <ProductSkeleton key={index} />)

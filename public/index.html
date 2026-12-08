@@ -8,13 +8,64 @@
     <meta name="robots" content="index, follow" />
     <meta name="google-site-verification" content="CtWioMK0Ig9Qbj-SdS4rh_cinP49n4pakb40_v3bBgw" />
 
-    <link rel="canonical" href="https://ziro-design.vercel.app/" />
+    <link rel="canonical" href="https://ziro-design.vercel.app/en/" />
 
     <meta property="og:title" content="Ziro Design — Creative Digital Studio" />
     <meta property="og:description" content="Ziro Design — Creative Digital Studio" />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://ziro-design.vercel.app/" />
+    <meta property="og:url" content="https://ziro-design.vercel.app/en/" />
     <meta property="og:site_name" content="Ziro Design" />
+    <meta property="og:locale" content="en_US" />
+
+    <!-- Language + direction bootstrap runs before first paint so legacy URLs
+         are migrated and RTL layouts never flash in the wrong direction. -->
+    <script>
+      (function () {
+        var supported = ['en', 'fa', 'ar', 'fr'];
+        var fallback = 'en';
+        var storageKey = 'ziro.language';
+        var path = window.location.pathname || '/';
+        var segments = path.split('/').filter(Boolean);
+        var first = segments[0];
+        var language = supported.indexOf(first) !== -1 ? first : null;
+
+        if (!language) {
+          try {
+            var stored = window.localStorage.getItem(storageKey);
+            language = supported.indexOf(stored) !== -1 ? stored : fallback;
+          } catch (error) {
+            language = fallback;
+          }
+
+          var suffix = path === '/' ? '/' : path;
+          window.history.replaceState(
+            window.history.state,
+            '',
+            '/' + language + suffix + window.location.search + window.location.hash
+          );
+        }
+
+        var rtl = language === 'fa' || language === 'ar';
+        document.documentElement.lang = language;
+        document.documentElement.dir = rtl ? 'rtl' : 'ltr';
+        document.documentElement.setAttribute('data-lang', language);
+
+        if (rtl) {
+          var preconnect = document.createElement('link');
+          preconnect.rel = 'preconnect';
+          preconnect.href = 'https://fonts.gstatic.com';
+          preconnect.crossOrigin = 'anonymous';
+          document.head.appendChild(preconnect);
+
+          var font = document.createElement('link');
+          font.id = 'ziro-rtl-font';
+          font.rel = 'stylesheet';
+          font.href =
+            'https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&display=swap';
+          document.head.appendChild(font);
+        }
+      })();
+    </script>
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Ziro Design — Creative Digital Studio" />

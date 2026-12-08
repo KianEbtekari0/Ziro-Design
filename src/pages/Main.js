@@ -2,6 +2,7 @@ import { useEffect, useRef, lazy, Suspense } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import SEO from '../components/SEO';
+import { useTranslation } from '../i18n/hooks/useTranslation';
 
 const Home = lazy(() => import('./Home'));
 const AboutUs = lazy(() => import('./AboutUs'));
@@ -11,6 +12,7 @@ const ProductsPreview = lazy(() => import('./ProductsPreview'));
 gsap.registerPlugin(ScrollTrigger);
 
 export default function Main() {
+  const { t } = useTranslation();
   const sectionsRef = useRef([]);
 
   useEffect(() => {
@@ -44,9 +46,9 @@ export default function Main() {
   return (
     <main>
       <SEO
-        title="Ziro Design — Creative Digital Studio"
-        description="Ziro Design — Creative Digital Studio specializing in 3D, motion graphics, and visual effects."
-        canonical="https://ziro-design.vercel.app/"
+        path="/"
+        title={t('meta.home.title')}
+        description={t('meta.home.description')}
       />
       <section ref={(el) => (sectionsRef.current[0] = el)}>
         <Suspense fallback={<div className="min-h-screen bg-black"></div>}>

@@ -1,5 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import projectImg from '../assets/images/magas 2.webp';
 import projectImg2 from '../assets/images/projects/8b008977f4e1e4ee0c3e8d6a34532e7d.webp';
 import projectImg3 from '../assets/images/projects/l5r_cover2-1920x1200.webp';
@@ -7,41 +6,48 @@ import projectImg4 from '../assets/images/projects/wolverine-web-cover-1920x1042
 import projectImg5 from '../assets/images/projects/loewe-couv-1920x1277.webp';
 import gsap from 'gsap';
 import '../index.css';
+import { LocalizedLink } from '../i18n';
+import { useTranslation } from '../i18n/hooks/useTranslation';
 
 export default function Projects() {
-  const items = [
-    {
-      name: 'VISUAL EFFECTS',
-      src: projectImg,
-      foregroundColor: '#000',
-      backgroundColor: '#333',
-    },
-    {
-      name: 'CINEMATIC FILMING',
-      src: projectImg2,
-      foregroundColor: '#ffffff',
-      backgroundColor: '#171312',
-    },
-    {
-      name: 'DESIGN LOGO MOTION',
-      src: projectImg3,
-      foregroundColor: '#ffffff',
-      backgroundColor: '#002440',
-    },
-    {
-      name: '3D ANIMATION',
-      src: projectImg4,
-      foregroundColor: '#ffffff',
-      backgroundColor: '#251804',
-    },
-    {
-      name: 'SEE ALL PROJECT',
-      src: projectImg5,
-      foregroundColor: '#ffffff',
-      backgroundColor: '#002440',
-      link: '/allprojects',
-    },
-  ];
+  const { t } = useTranslation();
+
+  const items = useMemo(
+    () => [
+      {
+        name: t('projects.visualEffects'),
+        src: projectImg,
+        foregroundColor: '#000',
+        backgroundColor: '#333',
+      },
+      {
+        name: t('projects.cinematicFilming'),
+        src: projectImg2,
+        foregroundColor: '#ffffff',
+        backgroundColor: '#171312',
+      },
+      {
+        name: t('projects.designLogoMotion'),
+        src: projectImg3,
+        foregroundColor: '#ffffff',
+        backgroundColor: '#002440',
+      },
+      {
+        name: t('projects.animation3d'),
+        src: projectImg4,
+        foregroundColor: '#ffffff',
+        backgroundColor: '#251804',
+      },
+      {
+        name: t('projects.seeAllProject'),
+        src: projectImg5,
+        foregroundColor: '#ffffff',
+        backgroundColor: '#002440',
+        link: '/allprojects',
+      },
+    ],
+    [t]
+  );
 
   const [activeItem, setActiveItem] = useState(null);
   const previewRef = useRef(null);
@@ -145,29 +151,44 @@ export default function Projects() {
           className="absolute top-1/2 hidden -translate-y-1/2 rotate-180 font-Neue-Montreal-Bold text-xs uppercase text-white sm:block sm:text-base"
           style={{ writingMode: 'vertical-lr', textOrientation: 'mixed' }}
         >
-          hover on title
+          {t('projects.hoverTitle')}
         </p>
 
-        <div className="flex flex-col items-center justify-center gap-4 text-center text-secondery">
-          {items.map((item) => (
-            <Link
-              key={item.name}
-              to={item.link}
-              className="z-0 inline-block font-Neue-Montreal-Bold text-[6.5vw] leading-[6.5vw] tracking-3pct text-secondery"
-              onPointerEnter={(e) => togglePreview(item, true, e)}
-              onPointerLeave={(e) => togglePreview(item, false, e)}
-            >
-              {item.name}
-            </Link>
-          ))}
+        <nav
+          className="flex flex-col items-center justify-center gap-4 text-center text-secondery"
+          aria-label={t('projects.ariaLabel')}
+        >
+          {items.map((item) => {
+            const sharedProps = {
+              className:
+                'z-0 inline-block font-Neue-Montreal-Bold text-[6.5vw] leading-[6.5vw] tracking-3pct text-secondery',
+              onPointerEnter: (event) => togglePreview(item, true, event),
+              onPointerLeave: (event) => togglePreview(item, false, event),
+            };
+
+            return item.link ? (
+              <LocalizedLink key={item.name} to={item.link} {...sharedProps}>
+                {item.name}
+              </LocalizedLink>
+            ) : (
+              <span key={item.name} {...sharedProps}>
+                {item.name}
+              </span>
+            );
+          })}
 
           <div
             ref={containerRef}
             className="preview-container pointer-events-none absolute z-10 h-[500px] w-[800px] overflow-hidden rounded-3xl"
+            aria-hidden="true"
           >
-            <img ref={previewRef} alt="preview" className="h-full w-full object-cover opacity-0" />
+            <img
+              ref={previewRef}
+              alt=""
+              className="h-full w-full object-cover opacity-0"
+            />
           </div>
-        </div>
+        </nav>
       </div>
     </div>
   );
